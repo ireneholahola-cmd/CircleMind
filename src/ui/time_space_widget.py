@@ -39,73 +39,58 @@ class TimeSpaceWidget(FigureCanvasQTAgg):
             self.draw()
             return
 
-        # 绘制各路口绿灯/红灯带
+        bar_width = max(total_length * 0.018, 2.0)
+
+        # 绘制各路口信号灯带：先铺满红色底，再叠绿色段
         for inter in intersections:
             x = inter["distance"]
             windows = inter["green_windows"]
-
-            all_starts = [w[0] for w in windows]
-            all_ends = [w[1] for w in windows]
-            if not all_starts:
+            if not windows:
                 continue
 
-            min_t = min(all_starts)
-            max_t = max(all_ends)
+            min_t = min(w[0] for w in windows)
+            max_t = max(w[1] for w in windows)
 
-            # 红灯背景（灰色细线）
-            t = min_t
-            while t < max_t:
-                in_green = any(start <= t < end for start, end in windows)
-                if not in_green:
-                    next_event = max_t
-                    for start, _ in windows:
-                        if start > t:
-                            next_event = min(next_event, start)
-                    self.ax.plot([x, x], [t, next_event], color="#E0E0E0",
-                                 linewidth=15, solid_capstyle="butt")
-                    t = next_event
-                else:
-                    t += 0.01
-
-            # 绿灯（绿色粗线）
+            # 红底（整条）
+            self.ax.plot([x, x], [min_t, max_t], color="#EF5350",
+                         linewidth=bar_width, solid_capstyle="butt")
+            # 绿段叠加
             for start, end in windows:
-                self.ax.plot([x, x], [start, end], color="#4CAF50",
-                             linewidth=15, solid_capstyle="butt")
+                self.ax.plot([x, x], [start, end], color="#66BB6A",
+                             linewidth=bar_width, solid_capstyle="butt")
 
-        # 车辆轨迹线
+        # 车辆轨迹线（绿波带边界）
         for traj in trajectories:
-            t0 = traj["t0"]
-            t_end = traj["t_end"]
-            self.ax.plot([0, total_length], [t0, t_end],
+            self.ax.plot([0, total_length], [traj["t0"], traj["t_end"]],
                          color=traj.get("color", "blue"),
                          linestyle=traj.get("linestyle", "-"),
-                         linewidth=1.5,
-                         alpha=0.8)
+                         linewidth=1.8,
+                         alpha=0.85)
 
         # 标注路口名称
         for inter in intersections:
             self.ax.annotate(
                 inter["name"],
                 xy=(inter["distance"], 0),
-                xytext=(0, -18),
+                xytext=(0, -22),
                 textcoords="offset points",
                 ha="center",
                 fontsize=9,
+                fontweight="bold",
             )
 
         self.ax.set_xlabel("距离 (m)")
         self.ax.set_ylabel("时间 (s)")
         self.ax.set_title("时距图")
-        self.ax.set_xlim(-20, total_length + 20)
+        self.ax.set_xlim(-30, total_length + 30)
+        self.ax.grid(True, alpha=0.25)
 
-        # 设置 y 轴范围
-        if intersections:
-            all_starts = [w[0] for inter in intersections for w in inter["green_windows"]]
-            all_ends = [w[1] for inter in intersections for w in inter["green_windows"]]
-            if all_starts:
-                self.ax.set_ylim(min(all_starts) - common_cycle * 0.1,
-                                 max(all_ends) + common_cycle * 0.1)
+        # y 轴范围
+        all_starts = [w[0] for inter in intersections for w in inter["green_windows"]]
+        all_ends = [w[1] for inter in intersections for w in inter["green_windows"]]
+        if all_starts:
+            pad = common_cycle * 0.08
+            self.ax.set_ylim(min(all_starts) - pad, max(all_ends) + pad)
 
-        self.ax.grid(True, alpha=0.3)
         self.fig.tight_layout()
         self.draw()

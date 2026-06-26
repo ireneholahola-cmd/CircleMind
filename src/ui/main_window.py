@@ -12,7 +12,9 @@ from PyQt5.QtWidgets import (
 
 from src.models.arterial import Arterial
 from src.engine.green_wave import through_band, time_space_data
-from src.io.file_io import save_arterial, load_arterial
+from src.io.file_io import (
+    save_arterial, load_arterial, export_offsets_csv, export_timespace_csv,
+)
 from src.ui.input_panel import InputPanel
 from src.ui.result_panel import ResultPanel
 
@@ -22,6 +24,9 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self._current_file: str = ""
+        self._last_up: dict | None = None
+        self._last_down: dict | None = None
+        self._last_ts: dict | None = None
         self._setup_ui()
         self._setup_menu()
         self._connect_signals()
@@ -49,6 +54,7 @@ class MainWindow(QMainWindow):
     def _setup_menu(self) -> None:
         menubar = self.menuBar()
 
+        # ---- 文件菜单 ----
         file_menu = menubar.addMenu("文件(&F)")
 
         new_action = QAction("新建(&N)", self)
@@ -72,6 +78,19 @@ class MainWindow(QMainWindow):
 
         file_menu.addSeparator()
 
+        # ---- 导出子菜单 ----
+        self.export_offsets_action = QAction("导出相位差表 (CSV)...", self)
+        self.export_offsets_action.setEnabled(False)
+        self.export_offsets_action.triggered.connect(self._on_export_offsets)
+        file_menu.addAction(self.export_offsets_action)
+
+        self.export_ts_action = QAction("导出时距图数据 (CSV)...", self)
+        self.export_ts_action.setEnabled(False)
+        self.export_ts_action.triggered.connect(self._on_export_timespace)
+        file_menu.addAction(self.export_ts_action)
+
+        file_menu.addSeparator()
+
         exit_action = QAction("退出(&X)", self)
         exit_action.triggered.connect(self.close)
         file_menu.addAction(exit_action)
@@ -81,14 +100,34 @@ class MainWindow(QMainWindow):
 
     def _on_calculate(self, arterial: Arterial) -> None:
         try:
+            # 周期一致性检查
+            cycles = [(i.name, i.cycle_length) for i in arterial.intersections]
+            max_name, max_cycle = max(cycles, key=lambda x: x[1])
+            min_name, min_cycle = min(cycles, key=lambda x: x[1])
+            cycle_warning = None
+            if max_cycle - min_cycle > 0.5:
+                cycle_warning = (
+                    f"各路口周期不一致：{min_name} = {min_cycle:.1f}s, "
+                    f"{max_name} = {max_cycle:.1f}s。公共周期取最大值 {max_cycle:.1f}s。"
+                )
+
             up = through_band(arterial, direction="up")
             down = through_band(arterial, direction="down")
             ts = time_space_data(arterial)
-            self.result_panel.show_results(up, down, ts)
+
+            self._last_up = up
+            self._last_down = down
+            self._last_ts = ts
+
+            self.result_panel.show_results(arterial, up, down, ts, cycle_warning)
+            self.export_offsets_action.setEnabled(True)
+            self.export_ts_action.setEnabled(True)
+
             self.status_bar.showMessage(
                 f"计算完成 | 公共周期 {up['common_cycle']:.1f} s | "
                 f"上行带宽 {up['bandwidth_percent']:.1f}% | "
                 f"下行带宽 {down['bandwidth_percent']:.1f}%"
+                + (f" | ⚠ 周期不一致" if cycle_warning else "")
             )
         except Exception as e:
             QMessageBox.critical(self, "计算出错", str(e))
@@ -96,6 +135,9 @@ class MainWindow(QMainWindow):
     def _on_new(self) -> None:
         self.input_panel._clear_all()
         self._current_file = ""
+        self._last_up = self._last_down = self._last_ts = None
+        self.export_offsets_action.setEnabled(False)
+        self.export_ts_action.setEnabled(False)
         self.setWindowTitle("绿波协调计算 - 新建")
         self.status_bar.showMessage("新建")
 
@@ -109,6 +151,9 @@ class MainWindow(QMainWindow):
             arterial = load_arterial(path)
             self.input_panel.load_arterial(arterial)
             self._current_file = path
+            self._last_up = self._last_down = self._last_ts = None
+            self.export_offsets_action.setEnabled(False)
+            self.export_ts_action.setEnabled(False)
             self.setWindowTitle(f"绿波协调计算 - {os.path.basename(path)}")
             self.status_bar.showMessage(f"已加载: {path}")
         except Exception as e:
@@ -137,3 +182,31 @@ class MainWindow(QMainWindow):
             self.status_bar.showMessage(f"已保存: {path}")
         except Exception as e:
             QMessageBox.critical(self, "保存失败", str(e))
+
+    def _on_export_offsets(self) -> None:
+        if not self._last_up:
+            return
+        path, _ = QFileDialog.getSaveFileName(
+            self, "导出相位差表", "phase_offsets.csv", "CSV 文件 (*.csv)"
+        )
+        if not path:
+            return
+        try:
+            export_offsets_csv(self._last_up, self._last_down, path)
+            self.status_bar.showMessage(f"相位差表已导出: {path}")
+        except Exception as e:
+            QMessageBox.critical(self, "导出失败", str(e))
+
+    def _on_export_timespace(self) -> None:
+        if not self._last_ts:
+            return
+        path, _ = QFileDialog.getSaveFileName(
+            self, "导出时距图数据", "timespace_data.csv", "CSV 文件 (*.csv)"
+        )
+        if not path:
+            return
+        try:
+            export_timespace_csv(self._last_ts, path)
+            self.status_bar.showMessage(f"时距图数据已导出: {path}")
+        except Exception as e:
+            QMessageBox.critical(self, "导出失败", str(e))
