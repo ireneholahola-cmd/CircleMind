@@ -26,6 +26,10 @@ class TimeSpaceWidget(FigureCanvasQTAgg):
         self.setParent(parent)
         self.fig.set_tight_layout(True)
 
+    def save_figure(self, filepath: str) -> None:
+        """Save the current time-space diagram to an image file (PNG recommended)."""
+        self.fig.savefig(filepath, dpi=150, bbox_inches="tight")
+
     def plot(self, data: dict) -> None:
         """Plot time-space diagram from time_space_data() output."""
         self.ax.clear()

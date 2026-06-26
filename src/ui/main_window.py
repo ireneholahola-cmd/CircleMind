@@ -87,6 +87,11 @@ class MainWindow(QMainWindow):
         self.export_ts_action.triggered.connect(self._on_export_timespace)
         file_menu.addAction(self.export_ts_action)
 
+        self.export_png_action = QAction("保存时距图为图片 (PNG)...", self)
+        self.export_png_action.setEnabled(False)
+        self.export_png_action.triggered.connect(self._on_export_png)
+        file_menu.addAction(self.export_png_action)
+
         file_menu.addSeparator()
 
         exit_action = QAction("退出(&X)", self)
@@ -119,6 +124,7 @@ class MainWindow(QMainWindow):
             self.result_panel.show_results(arterial, up, down, ts, cycle_warning)
             self.export_offsets_action.setEnabled(True)
             self.export_ts_action.setEnabled(True)
+            self.export_png_action.setEnabled(True)
 
             self.status_bar.showMessage(
                 f"计算完成 | 公共周期 {up['common_cycle']:.1f} s | "
@@ -136,6 +142,7 @@ class MainWindow(QMainWindow):
         self._last_up = self._last_down = self._last_ts = None
         self.export_offsets_action.setEnabled(False)
         self.export_ts_action.setEnabled(False)
+        self.export_png_action.setEnabled(False)
         self.setWindowTitle("CircleMind - 绿波协调计算 - 新建")
         self.status_bar.showMessage("新建")
 
@@ -153,6 +160,7 @@ class MainWindow(QMainWindow):
             self._last_up = self._last_down = self._last_ts = None
             self.export_offsets_action.setEnabled(False)
             self.export_ts_action.setEnabled(False)
+            self.export_png_action.setEnabled(False)
             self.setWindowTitle(f"CircleMind - 绿波协调计算 - {os.path.basename(path)}")
             self.status_bar.showMessage(f"已加载: {path}")
         except Exception as e:
@@ -209,3 +217,17 @@ class MainWindow(QMainWindow):
             self.status_bar.showMessage(f"时距图数据已导出: {path}")
         except Exception as e:
             QMessageBox.critical(self, "导出失败", str(e))
+
+    def _on_export_png(self) -> None:
+        if not self._last_ts:
+            return
+        path, _ = QFileDialog.getSaveFileName(
+            self, "保存时距图", "timespace_diagram.png", "PNG 图片 (*.png)"
+        )
+        if not path:
+            return
+        try:
+            self.result_panel.time_space.save_figure(path)
+            self.status_bar.showMessage(f"时距图已保存: {path}")
+        except Exception as e:
+            QMessageBox.critical(self, "保存图片失败", str(e))
