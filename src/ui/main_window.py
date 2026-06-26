@@ -130,7 +130,8 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "计算出错", str(e))
 
     def _on_new(self) -> None:
-        self.input_panel._clear_all()
+        self.input_panel.clear_all()
+        self.result_panel.clear()
         self._current_file = ""
         self._last_up = self._last_down = self._last_ts = None
         self.export_offsets_action.setEnabled(False)
@@ -147,6 +148,7 @@ class MainWindow(QMainWindow):
         try:
             arterial = load_arterial(path)
             self.input_panel.load_arterial(arterial)
+            self.result_panel.clear()
             self._current_file = path
             self._last_up = self._last_down = self._last_ts = None
             self.export_offsets_action.setEnabled(False)

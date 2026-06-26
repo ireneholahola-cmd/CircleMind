@@ -36,6 +36,14 @@ class ResultPanel(QWidget):
 
         layout.addWidget(self.tabs)
 
+    def clear(self) -> None:
+        """Reset all result displays to empty state."""
+        self.text_browser.clear()
+        self.offset_table.setRowCount(0)
+        self.offset_table.setColumnCount(0)
+        self.time_space.ax.clear()
+        self.time_space.draw()
+
     def show_results(
         self, arterial: Arterial, result_up: dict, result_down: dict,
         ts_data: dict, cycle_warning: str | None = None,

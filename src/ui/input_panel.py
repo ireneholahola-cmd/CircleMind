@@ -121,7 +121,7 @@ class InputPanel(QWidget):
         self.inter_table.cellChanged.connect(self._on_inter_cell_changed)
         self.phase_table.cellChanged.connect(self._on_phase_cell_changed)
         self.calc_btn.clicked.connect(self._on_calculate)
-        self.clear_btn.clicked.connect(self._clear_all)
+        self.clear_btn.clicked.connect(self.clear_all)
 
     # ---- Intersection operations ----
 
@@ -309,7 +309,7 @@ class InputPanel(QWidget):
 
     # ---- Clear ----
 
-    def _clear_all(self) -> None:
+    def clear_all(self) -> None:
         self.name_edit.clear()
         self.direction_edit.clear()
         self.speed_spin.setValue(45.0)
