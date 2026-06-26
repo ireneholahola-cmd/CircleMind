@@ -1,0 +1,67 @@
+{
+  "name": "测试干线 A-F",
+  "direction_desc": "A→F 为上行",
+  "design_speed": 45.0,
+  "intersections": [
+    {
+      "name": "A",
+      "distance": 0.0,
+      "absolute_zero": 0.0,
+      "coordination_phase_index": 0,
+      "phases": [
+        {"name": "东西直行", "flows": ["东西直行"], "green_time": 44.0, "yellow_time": 3.0, "all_red_time": 2.0},
+        {"name": "南北方向", "flows": ["南北方向"], "green_time": 26.0, "yellow_time": 3.0, "all_red_time": 2.0}
+      ]
+    },
+    {
+      "name": "B",
+      "distance": 360.0,
+      "absolute_zero": 28.8,
+      "coordination_phase_index": 0,
+      "phases": [
+        {"name": "东西直行", "flows": ["东西直行"], "green_time": 48.0, "yellow_time": 3.0, "all_red_time": 2.0},
+        {"name": "南北方向", "flows": ["南北方向"], "green_time": 22.0, "yellow_time": 3.0, "all_red_time": 2.0}
+      ]
+    },
+    {
+      "name": "C",
+      "distance": 860.0,
+      "absolute_zero": 68.8,
+      "coordination_phase_index": 0,
+      "phases": [
+        {"name": "东西直行", "flows": ["东西直行"], "green_time": 52.0, "yellow_time": 3.0, "all_red_time": 2.0},
+        {"name": "南北方向", "flows": ["南北方向"], "green_time": 18.0, "yellow_time": 3.0, "all_red_time": 2.0}
+      ]
+    },
+    {
+      "name": "D",
+      "distance": 1110.0,
+      "absolute_zero": 8.8,
+      "coordination_phase_index": 0,
+      "phases": [
+        {"name": "东西直行", "flows": ["东西直行"], "green_time": 52.0, "yellow_time": 3.0, "all_red_time": 2.0},
+        {"name": "南北方向", "flows": ["南北方向"], "green_time": 18.0, "yellow_time": 3.0, "all_red_time": 2.0}
+      ]
+    },
+    {
+      "name": "E",
+      "distance": 1510.0,
+      "absolute_zero": 40.8,
+      "coordination_phase_index": 0,
+      "phases": [
+        {"name": "东西直行", "flows": ["东西直行"], "green_time": 48.0, "yellow_time": 3.0, "all_red_time": 2.0},
+        {"name": "南北方向", "flows": ["南北方向"], "green_time": 22.0, "yellow_time": 3.0, "all_red_time": 2.0}
+      ]
+    },
+    {
+      "name": "F",
+      "distance": 2110.0,
+      "absolute_zero": 68.8,
+      "coordination_phase_index": 0,
+      "phases": [
+        {"name": "东西直行", "flows": ["东西直行"], "green_time": 52.0, "yellow_time": 3.0, "all_red_time": 2.0},
+        {"name": "南北方向", "flows": ["南北方向"], "green_time": 18.0, "yellow_time": 3.0, "all_red_time": 2.0}
+      ]
+    }
+  ]
+}
