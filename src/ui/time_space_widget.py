@@ -1,4 +1,4 @@
-"""时距图 matplotlib 组件。"""
+"""Time-space diagram matplotlib widget."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import matplotlib.font_manager as fm
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 
-# 配置中文字体
+# CJK font setup
 _cjk_fonts = [f.name for f in fm.fontManager.ttflist
               if any(k in f.name for k in ("Microsoft YaHei", "SimHei", "SimSun", "WenQuanYi"))]
 if _cjk_fonts:
@@ -17,7 +17,7 @@ if _cjk_fonts:
 
 
 class TimeSpaceWidget(FigureCanvasQTAgg):
-    """嵌入 PyQt 的时距图绘图组件。"""
+    """Time-space diagram embedded in PyQt."""
 
     def __init__(self, parent=None):
         self.fig = Figure(figsize=(8, 5), dpi=100)
@@ -27,7 +27,7 @@ class TimeSpaceWidget(FigureCanvasQTAgg):
         self.fig.set_tight_layout(True)
 
     def plot(self, data: dict) -> None:
-        """根据 time_space_data() 返回的数据绘制时距图。"""
+        """Plot time-space diagram from time_space_data() output."""
         self.ax.clear()
 
         intersections = data.get("intersections", [])
@@ -41,7 +41,7 @@ class TimeSpaceWidget(FigureCanvasQTAgg):
 
         bar_width = max(total_length * 0.018, 2.0)
 
-        # 绘制各路口信号灯带：先铺满红色底，再叠绿色段
+        # Draw signal bars: red background, green overlay
         for inter in intersections:
             x = inter["distance"]
             windows = inter["green_windows"]
@@ -51,15 +51,15 @@ class TimeSpaceWidget(FigureCanvasQTAgg):
             min_t = min(w[0] for w in windows)
             max_t = max(w[1] for w in windows)
 
-            # 红底（整条）
+            # Red background (full bar)
             self.ax.plot([x, x], [min_t, max_t], color="#EF5350",
                          linewidth=bar_width, solid_capstyle="butt")
-            # 绿段叠加
+            # Green segments on top
             for start, end in windows:
                 self.ax.plot([x, x], [start, end], color="#66BB6A",
                              linewidth=bar_width, solid_capstyle="butt")
 
-        # 车辆轨迹线（绿波带边界）
+        # Vehicle trajectory lines (band edges)
         for traj in trajectories:
             self.ax.plot([0, total_length], [traj["t0"], traj["t_end"]],
                          color=traj.get("color", "blue"),
@@ -67,7 +67,7 @@ class TimeSpaceWidget(FigureCanvasQTAgg):
                          linewidth=1.8,
                          alpha=0.85)
 
-        # 标注路口名称
+        # Intersection name labels
         for inter in intersections:
             self.ax.annotate(
                 inter["name"],
@@ -85,7 +85,7 @@ class TimeSpaceWidget(FigureCanvasQTAgg):
         self.ax.set_xlim(-30, total_length + 30)
         self.ax.grid(True, alpha=0.25)
 
-        # y 轴范围
+        # Y-axis range
         all_starts = [w[0] for inter in intersections for w in inter["green_windows"]]
         all_ends = [w[1] for inter in intersections for w in inter["green_windows"]]
         if all_starts:

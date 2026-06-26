@@ -1,4 +1,4 @@
-"""干线数据输入面板。"""
+"""Arterial data input panel."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ class InputPanel(QWidget):
     def _setup_ui(self) -> None:
         layout = QVBoxLayout(self)
 
-        # ---- 干线信息 ----
+        # ---- Arterial info ----
         arterial_group = QGroupBox("干线信息")
         al = QVBoxLayout(arterial_group)
 
@@ -53,7 +53,7 @@ class InputPanel(QWidget):
 
         layout.addWidget(arterial_group)
 
-        # ---- 交叉口列表 ----
+        # ---- Intersection list ----
         inter_group = QGroupBox("交叉口列表")
         il = QVBoxLayout(inter_group)
 
@@ -68,7 +68,7 @@ class InputPanel(QWidget):
 
         self.inter_table = QTableWidget(0, 5)
         self.inter_table.setHorizontalHeaderLabels(
-            ["名称", "累计里程 (m)", "绝对零点 (s)", "协调相位索引", "周期 (s)"]
+            ["名称", "累计里程 (m)", "绝对零点 (s)", "协调相位", "周期 (s)"]
         )
         self.inter_table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.inter_table.setSelectionMode(QAbstractItemView.SingleSelection)
@@ -78,7 +78,7 @@ class InputPanel(QWidget):
 
         layout.addWidget(inter_group)
 
-        # ---- 相位编辑 ----
+        # ---- Phase editor ----
         phase_group = QGroupBox("相位编辑（选中上方交叉口后编辑）")
         pl = QVBoxLayout(phase_group)
 
@@ -102,7 +102,7 @@ class InputPanel(QWidget):
 
         layout.addWidget(phase_group)
 
-        # ---- 操作按钮 ----
+        # ---- Action buttons ----
         op_row = QHBoxLayout()
         self.calc_btn = QPushButton("▶ 计算绿波")
         self.calc_btn.setMinimumHeight(36)
@@ -112,7 +112,7 @@ class InputPanel(QWidget):
         op_row.addStretch()
         layout.addLayout(op_row)
 
-        # ---- 信号连接 ----
+        # ---- Signal connections ----
         self.add_inter_btn.clicked.connect(self._add_intersection)
         self.remove_inter_btn.clicked.connect(self._remove_intersection)
         self.add_phase_btn.clicked.connect(self._add_phase)
@@ -123,7 +123,7 @@ class InputPanel(QWidget):
         self.calc_btn.clicked.connect(self._on_calculate)
         self.clear_btn.clicked.connect(self._clear_all)
 
-    # ---- 交叉口操作 ----
+    # ---- Intersection operations ----
 
     def _add_intersection(self) -> None:
         n = len(self._intersections)
@@ -175,7 +175,6 @@ class InputPanel(QWidget):
                 inter.coordination_phase_index = int(text)
         except ValueError:
             pass
-        # 更新周期显示
         cycle_item = self.inter_table.item(row, 4)
         if cycle_item is None:
             cycle_item = QTableWidgetItem()
@@ -193,7 +192,7 @@ class InputPanel(QWidget):
             self._set_table_cell(self.inter_table, i, 4, f"{inter.cycle_length:.1f}")
         self.inter_table.blockSignals(False)
 
-    # ---- 相位操作 ----
+    # ---- Phase operations ----
 
     def _add_phase(self) -> None:
         if self._selected_row < 0:
@@ -201,7 +200,7 @@ class InputPanel(QWidget):
         inter = self._intersections[self._selected_row]
         inter.phases.append(Phase(name="新相位", flows=[""], green_time=30.0, yellow_time=3.0, all_red_time=2.0))
         self._refresh_phase_table()
-        self._refresh_inter_table()  # 更新周期列
+        self._refresh_inter_table()
 
     def _remove_phase(self) -> None:
         if self._selected_row < 0:
@@ -261,7 +260,7 @@ class InputPanel(QWidget):
             self._set_table_cell(self.phase_table, i, 4, str(phase.all_red_time))
         self.phase_table.blockSignals(False)
 
-    # ---- 计算 ----
+    # ---- Calculation ----
 
     def _on_calculate(self) -> None:
         arterial = self.build_arterial()
@@ -272,19 +271,19 @@ class InputPanel(QWidget):
             if inter.coordination_phase_index >= len(inter.phases):
                 QMessageBox.warning(
                     self, "数据错误",
-                    f"交叉口 {inter.name} 的协调相位索引超出相位数量。"
+                    f"交叉口「{inter.name}」的协调相位索引超出相位数量。"
                 )
                 return
             if not inter.phases:
                 QMessageBox.warning(
                     self, "数据不全",
-                    f"交叉口 {inter.name} 没有定义相位。"
+                    f"交叉口「{inter.name}」没有定义相位。"
                 )
                 return
             if inter.cycle_length <= 0:
                 QMessageBox.warning(
                     self, "数据错误",
-                    f"交叉口 {inter.name} 的周期无效（≤0）。"
+                    f"交叉口「{inter.name}」的周期无效（≤0）。"
                 )
                 return
         self.calculate_requested.emit(arterial)
@@ -297,7 +296,7 @@ class InputPanel(QWidget):
             intersections=list(self._intersections),
         )
 
-    # ---- 加载外部数据 ----
+    # ---- Load external data ----
 
     def load_arterial(self, arterial: Arterial) -> None:
         self.name_edit.setText(arterial.name)
@@ -308,7 +307,7 @@ class InputPanel(QWidget):
         self._refresh_inter_table()
         self._refresh_phase_table()
 
-    # ---- 清空 ----
+    # ---- Clear ----
 
     def _clear_all(self) -> None:
         self.name_edit.clear()
@@ -319,7 +318,7 @@ class InputPanel(QWidget):
         self._refresh_inter_table()
         self._refresh_phase_table()
 
-    # ---- 工具 ----
+    # ---- Helpers ----
 
     @staticmethod
     def _set_table_cell(table: QTableWidget, row: int, col: int, text: str) -> None:

@@ -1,9 +1,8 @@
-"""计算引擎单元测试。"""
+"""Calculation engine unit tests."""
 
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 
 import pytest
@@ -20,7 +19,7 @@ from src.engine.green_wave import (
 )
 
 
-# ---- 辅助函数 ----
+# ---- Helpers ----
 
 def _load_fixture(name: str) -> Arterial:
     path = Path(__file__).parent / "fixtures" / name
@@ -29,7 +28,7 @@ def _load_fixture(name: str) -> Arterial:
     return Arterial.from_dict(d)
 
 
-# ---- 数据模型 ----
+# ---- Data model ----
 
 def test_phase_total_time():
     p = Phase(name="test", green_time=30, yellow_time=3, all_red_time=2)
@@ -49,7 +48,7 @@ def test_arterial_common_cycle():
     assert arterial.common_cycle == 80.0
 
 
-# ---- 计算引擎 ----
+# ---- Engine basics ----
 
 def test_cycle_length():
     inter = Intersection(name="X", phases=[
@@ -102,7 +101,7 @@ def test_effective_offset():
     assert effective_offset(inter, 80.0) == pytest.approx(28.8)
 
 
-# ---- 绿波带计算（上行） ----
+# ---- Green wave band (upstream) ----
 
 def test_through_band_up():
     arterial = _load_fixture("test_case_6.json")
@@ -140,7 +139,7 @@ def test_feasible_departure_nonempty():
     assert len(result["feasible_departures"]) > 0
 
 
-# ---- 时距图数据 ----
+# ---- Time-space data ----
 
 def test_time_space_data():
     arterial = _load_fixture("test_case_6.json")
@@ -162,7 +161,7 @@ def test_time_space_data_empty():
     assert len(ts["intersections"]) == 0
 
 
-# ---- 数据序列化 ----
+# ---- Serialization ----
 
 def test_roundtrip():
     original = _load_fixture("test_case_6.json")

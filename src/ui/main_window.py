@@ -1,4 +1,4 @@
-"""主窗口 —— 组装输入面板、计算引擎、结果面板、文件IO。"""
+"""Main window — wires input panel, calculation engine, result panel, and file I/O."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ class MainWindow(QMainWindow):
         self._connect_signals()
 
     def _setup_ui(self) -> None:
-        self.setWindowTitle("绿波协调计算")
+        self.setWindowTitle("CircleMind - 绿波协调计算")
         self.resize(1100, 800)
 
         splitter = QSplitter(Qt.Vertical)
@@ -54,7 +54,6 @@ class MainWindow(QMainWindow):
     def _setup_menu(self) -> None:
         menubar = self.menuBar()
 
-        # ---- 文件菜单 ----
         file_menu = menubar.addMenu("文件(&F)")
 
         new_action = QAction("新建(&N)", self)
@@ -78,7 +77,6 @@ class MainWindow(QMainWindow):
 
         file_menu.addSeparator()
 
-        # ---- 导出子菜单 ----
         self.export_offsets_action = QAction("导出相位差表 (CSV)...", self)
         self.export_offsets_action.setEnabled(False)
         self.export_offsets_action.triggered.connect(self._on_export_offsets)
@@ -100,7 +98,6 @@ class MainWindow(QMainWindow):
 
     def _on_calculate(self, arterial: Arterial) -> None:
         try:
-            # 周期一致性检查
             cycles = [(i.name, i.cycle_length) for i in arterial.intersections]
             max_name, max_cycle = max(cycles, key=lambda x: x[1])
             min_name, min_cycle = min(cycles, key=lambda x: x[1])
@@ -127,7 +124,7 @@ class MainWindow(QMainWindow):
                 f"计算完成 | 公共周期 {up['common_cycle']:.1f} s | "
                 f"上行带宽 {up['bandwidth_percent']:.1f}% | "
                 f"下行带宽 {down['bandwidth_percent']:.1f}%"
-                + (f" | ⚠ 周期不一致" if cycle_warning else "")
+                + (" | ⚠ 周期不一致" if cycle_warning else "")
             )
         except Exception as e:
             QMessageBox.critical(self, "计算出错", str(e))
@@ -138,7 +135,7 @@ class MainWindow(QMainWindow):
         self._last_up = self._last_down = self._last_ts = None
         self.export_offsets_action.setEnabled(False)
         self.export_ts_action.setEnabled(False)
-        self.setWindowTitle("绿波协调计算 - 新建")
+        self.setWindowTitle("CircleMind - 绿波协调计算 - 新建")
         self.status_bar.showMessage("新建")
 
     def _on_open(self) -> None:
@@ -154,7 +151,7 @@ class MainWindow(QMainWindow):
             self._last_up = self._last_down = self._last_ts = None
             self.export_offsets_action.setEnabled(False)
             self.export_ts_action.setEnabled(False)
-            self.setWindowTitle(f"绿波协调计算 - {os.path.basename(path)}")
+            self.setWindowTitle(f"CircleMind - 绿波协调计算 - {os.path.basename(path)}")
             self.status_bar.showMessage(f"已加载: {path}")
         except Exception as e:
             QMessageBox.critical(self, "加载失败", f"无法读取文件：{e}")
@@ -173,7 +170,7 @@ class MainWindow(QMainWindow):
             return
         self._do_save(path)
         self._current_file = path
-        self.setWindowTitle(f"绿波协调计算 - {os.path.basename(path)}")
+        self.setWindowTitle(f"CircleMind - 绿波协调计算 - {os.path.basename(path)}")
 
     def _do_save(self, path: str) -> None:
         try:

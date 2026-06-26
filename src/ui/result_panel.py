@@ -1,10 +1,10 @@
-"""计算结果展示面板。"""
+"""Calculation result display panel."""
 
 from __future__ import annotations
 
 from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QTabWidget, QTextBrowser, QTableWidget,
-    QTableWidgetItem, QHeaderView, QLabel,
+    QTableWidgetItem, QHeaderView,
 )
 
 from src.models.arterial import Arterial
@@ -23,16 +23,13 @@ class ResultPanel(QWidget):
 
         self.tabs = QTabWidget()
 
-        # Tab 1: 文字结果
         self.text_browser = QTextBrowser()
         self.text_browser.setOpenExternalLinks(False)
         self.tabs.addTab(self.text_browser, "结果摘要")
 
-        # Tab 2: 时距图
         self.time_space = TimeSpaceWidget()
         self.tabs.addTab(self.time_space, "时距图")
 
-        # Tab 3: 相位差详情
         self.offset_table = QTableWidget()
         self.offset_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.tabs.addTab(self.offset_table, "相位差详情")
@@ -95,7 +92,6 @@ class ResultPanel(QWidget):
             "有效偏移 (s)", "到达时刻 (s)", "到达时绿灯?"
         ])
 
-        # 取上行可行出发窗口的中点作为参考出发时刻
         feasible = up.get("feasible_departures", [])
         if feasible:
             t_depart_ref = (feasible[0][0] + feasible[0][1]) / 2.0
@@ -109,12 +105,10 @@ class ResultPanel(QWidget):
             self._set_cell(i, 3, f"{off['travel_time_from_prev']:.1f}")
             self._set_cell(i, 4, f"{off['effective_offset']:.1f}")
 
-            # 车辆在参考出发时刻到达该路口的时刻（模C后）
             distance = float(off["distance"])
             arrival = (t_depart_ref + distance / v_ms) % C
             self._set_cell(i, 5, f"{arrival:.1f}")
 
-            # 判断是否在协调相位绿灯窗口内
             inter = arterial.intersections[i]
             o_i = sum(p.total_time for j, p in enumerate(inter.phases)
                       if j < inter.coordination_phase_index)
@@ -128,10 +122,7 @@ class ResultPanel(QWidget):
             else:
                 in_green = arrival >= green_start or arrival <= green_end
 
-            if in_green:
-                self._set_cell(i, 6, "✓ 是")
-            else:
-                self._set_cell(i, 6, "✗ 否")
+            self._set_cell(i, 6, "是" if in_green else "否")
 
     def _update_diagram(self, ts_data: dict) -> None:
         self.time_space.plot(ts_data)

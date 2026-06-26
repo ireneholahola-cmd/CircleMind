@@ -1,46 +1,47 @@
-# 绿波协调计算
+# CircleMind
 
-干线绿波协调控制的桌面计算工具。输入各路口信号配时、绝对零点、间距等一级数据，计算公共周期、相位差、绿波带宽，并生成时距图。
+Desktop calculator for arterial green wave coordination. Input primary data (signal timing, absolute zero, spacing) and compute common cycle, phase offsets, green wave bandwidth, and time-space diagrams.
 
-## 快速使用
+## Quick Start
 
-双击 `绿波协调计算.exe` 打开。
+Double-click `CircleMind.exe` to launch.
 
-1. **填数据**：干线名称 → 设计车速 → 添加交叉口 → 编辑各路口相位
-2. **计算**：点「计算绿波」
-3. **查看**：结果摘要 / 时距图 / 相位差详情
-4. **保存**：文件 → 另存为 `.json`，下次直接打开
+1. **Enter data**: arterial name -> design speed -> add intersections -> edit phases per intersection
+2. **Calculate**: click "Calculate"
+3. **Review**: Summary / Time-Space Diagram / Offset Details
+4. **Save**: File -> Save As `.json`, reopen anytime
 
-测试数据见 `tests/fixtures/test_case_6.json`，启动后直接「文件 → 打开」即可看到示例。
+Sample data at `tests/fixtures/test_case_6.json` — File -> Open to see a working example.
 
-## 开发
+## Development
 
 ```bash
 pip install -r requirements.txt
-python src/main.py          # 启动
-python -m pytest tests/ -v  # 运行测试
+python src/main.py          # launch
+python -m pytest tests/ -v  # run tests
 ```
 
-打包 exe：
+Build exe:
+
 ```bash
-pyinstaller --onefile --windowed --name "绿波协调计算" src/main.py
+pyinstaller --onefile --windowed --name "CircleMind" src/main.py
 ```
 
-## 项目结构
+## Project Structure
 
 ```
-├── 绿波协调计算.exe          # 打包好的可执行文件
+├── CircleMind.exe               # standalone executable
 ├── src/
-│   ├── main.py              # 入口
-│   ├── models/arterial.py   # 数据模型
-│   ├── engine/green_wave.py # 计算引擎
-│   ├── io/file_io.py        # JSON 读写
-│   └── ui/                  # PyQt 界面
-├── tests/                   # 单元测试 + 测试数据
-├── docs/                    # 设计文档
+│   ├── main.py                  # entry point
+│   ├── models/arterial.py       # data models
+│   ├── engine/green_wave.py     # calculation engine
+│   ├── io/file_io.py            # JSON + CSV I/O
+│   └── ui/                      # PyQt interface
+├── tests/                       # unit tests + fixtures
+├── docs/                        # design documents
 └── requirements.txt
 ```
 
-## 技术栈
+## Tech Stack
 
 Python 3.12 · PyQt5 · matplotlib · PyInstaller

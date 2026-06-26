@@ -1,4 +1,4 @@
-"""绿波协调计算软件入口。"""
+"""CircleMind — Green Wave Coordination Calculator."""
 
 import sys
 
@@ -9,7 +9,7 @@ from src.ui.main_window import MainWindow
 
 def main():
     app = QApplication(sys.argv)
-    app.setApplicationName("绿波协调计算")
+    app.setApplicationName("CircleMind")
 
     window = MainWindow()
     window.show()

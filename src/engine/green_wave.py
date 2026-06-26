@@ -1,7 +1,7 @@
-"""绿波协调计算引擎。
+"""Green wave coordination calculation engine.
 
-所有计算基于 Arterial 数据模型中的一级数据（周期/相位/绝对时间/间距），
-不涉及交通量或优化算法。
+All calculations are based on primary data (cycle/phase/absolute time/spacing)
+from the Arterial data model. No traffic volume or optimization algorithms.
 """
 
 from __future__ import annotations
@@ -12,17 +12,17 @@ from src.models.arterial import Arterial, Intersection
 
 
 def cycle_length(intersection: Intersection) -> float:
-    """单个路口的信号周期（秒）。"""
+    """Cycle length of a single intersection (seconds)."""
     return sum(p.total_time for p in intersection.phases)
 
 
 def coordination_phase(intersection: Intersection):
-    """返回协调相位对象。"""
+    """Return the coordination phase object."""
     return intersection.phases[intersection.coordination_phase_index]
 
 
 def coordination_phase_start(intersection: Intersection) -> float:
-    """协调相位在周期内的起始偏移（秒）。"""
+    """Start offset of the coordination phase within the cycle (seconds)."""
     offset = 0.0
     for i, p in enumerate(intersection.phases):
         if i == intersection.coordination_phase_index:
@@ -32,14 +32,14 @@ def coordination_phase_start(intersection: Intersection) -> float:
 
 
 def travel_time(distance: float, speed_kmh: float) -> float:
-    """行驶时间（秒）。"""
+    """Travel time (seconds)."""
     if speed_kmh <= 0:
         return float("inf")
     return distance / (speed_kmh / 3.6)
 
 
 def effective_offset(intersection: Intersection, common_cycle: float) -> float:
-    """该路口协调相位绿灯起始在公共周期中的位置。
+    """Position of the coordination phase green start within the common cycle.
 
     delta = (absolute_zero + phase_start_offset) % common_cycle
     """
@@ -53,10 +53,11 @@ def _feasible_departure_segments(
     speed_ms: float,
     common_cycle: float,
 ) -> List[Tuple[float, float]]:
-    """对于从起点出发、行驶 cumulative_distance 到达该路口的车辆，
-    该路口的协调相位绿灯允许的出发时间区间（mod common_cycle）。
+    """For a vehicle departing from the origin and traveling cumulative_distance
+    to reach this intersection, compute the departure time intervals (mod common_cycle)
+    that allow arrival during the coordination phase green.
 
-    返回不跨周期边界的区间列表。
+    Returns a list of non-wrapping intervals.
     """
     o_i = coordination_phase_start(intersection)
     g_i = coordination_phase(intersection).green_time
@@ -75,7 +76,7 @@ def _intersect_segments(
     a: List[Tuple[float, float]],
     b: List[Tuple[float, float]],
 ) -> List[Tuple[float, float]]:
-    """求两组非跨周期区间的交集。"""
+    """Intersect two lists of non-wrapping intervals."""
     result = []
     for l1, r1 in a:
         for l2, r2 in b:
@@ -87,9 +88,9 @@ def _intersect_segments(
 
 
 def through_band(arterial: Arterial, direction: str = "up") -> dict:
-    """计算绿波带宽和相位差。
+    """Calculate green wave bandwidth and phase offsets.
 
-    direction: "up" (上行, 从第一个路口出发) 或 "down" (下行, 从最后一个路口返回)
+    direction: "up" (from first intersection) or "down" (from last intersection).
     """
     C = arterial.common_cycle
     if C == 0 or not arterial.intersections:
@@ -111,7 +112,6 @@ def through_band(arterial: Arterial, direction: str = "up") -> dict:
         intersections = arterial.intersections
         cumulative_distances = [inter.distance for inter in intersections]
 
-    # 各路口协调相位绿灯窗口对应的可行出发区间
     feasible = None
     for inter, d in zip(intersections, cumulative_distances):
         segs = _feasible_departure_segments(inter, d, v_ms, C)
@@ -127,7 +127,6 @@ def through_band(arterial: Arterial, direction: str = "up") -> dict:
 
     bandwidth = sum(r - l for l, r in feasible)
 
-    # 计算相邻路口间的相位差（秒）
     offsets = []
     for i, inter in enumerate(intersections):
         if direction == "up":
@@ -161,13 +160,10 @@ def through_band(arterial: Arterial, direction: str = "up") -> dict:
     }
 
 
-def time_space_data(
-    arterial: Arterial, num_cycles: int = 3
-) -> dict:
-    """生成时距图绘图数据。
+def time_space_data(arterial: Arterial, num_cycles: int = 3) -> dict:
+    """Generate data for time-space diagram plotting.
 
-    返回字典： intersections（各路口位置与绿灯窗口）、
-    trajectories（绿波带边界轨迹线）、元信息。
+    Returns a dict with intersection green windows, band-edge trajectories, and metadata.
     """
     C = arterial.common_cycle
     if C == 0 or not arterial.intersections:
@@ -184,7 +180,6 @@ def time_space_data(
         "ref_time": ref_time,
     }
 
-    # 各路口绿灯窗口
     for inter in arterial.intersections:
         o_i = coordination_phase_start(inter)
         g_i = coordination_phase(inter).green_time
@@ -202,22 +197,13 @@ def time_space_data(
             "green_windows": windows,
         })
 
-    # 上行和下行的绿波带边界轨迹
     for direction, color, ls in [("up", "#2196F3", "-"), ("down", "#FF5722", "--")]:
         band = through_band(arterial, direction)
         for left, right in band["feasible_departures"]:
-            # 将出发时刻转换到参考时间
             t0_left = left - ref_time
             t0_right = right - ref_time
-            if direction == "up":
-                t_end_left = t0_left + arterial.total_length / v_ms
-                t_end_right = t0_right + arterial.total_length / v_ms
-            else:
-                # 下行：从最后一个路口出发
-                t_end_left = t0_left + arterial.total_length / v_ms
-                t_end_right = t0_right + arterial.total_length / v_ms
 
-            for t0, label in [(t0_left, f"{direction}-left"), (t0_right, f"{direction}-right")]:
+            for t0 in [t0_left, t0_right]:
                 data["trajectories"].append({
                     "t0": t0,
                     "t_end": t0 + arterial.total_length / v_ms,
