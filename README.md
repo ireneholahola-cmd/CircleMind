@@ -50,32 +50,21 @@ pyinstaller --onefile --windowed --name "CircleMind" src/main.py
 
 ## Documentation
 
-### 使用
-| Document | Content |
-|----------|---------|
-| [User Guide](docs/user_guide.md) | 软件操作说明书 |
+按开发时间排序：
 
-### 开发
-| Document | Content |
-|----------|---------|
-| [Architecture](docs/dev/architecture.md) | 架构与实现 — 公式推导、数据流 |
-| [Development](docs/dev/development.md) | 开发全记录 — 时间线、提交说明 |
-| [Testing](docs/dev/testing.md) | 15 个测试详解、验算方法 |
-| [Module Guide](docs/dev/module_guide.md) | 如何新增独立模块（6 步） |
-
-### 设计决策
-| Document | Content |
-|----------|---------|
-| [Calculator](docs/design/calculator.md) | 计算器 grill-me 13 条决策 |
-| [Perturbation](docs/design/perturbation.md) | 扰动分析 grill-me 13 条决策 |
-
-### 思想
-| Document | Content |
-|----------|---------|
-| [Philosophy](docs/notes/philosophy.md) | 一级/二阶数据、脚手架与房子 |
-| [Perturbation](docs/notes/perturbation.md) | 韧性指标的工程意义 |
-| [Course Design](docs/notes/课程设计思想脉络.md) | 课程设计的完整思想脉络 |
-| [Plan](docs/notes/plan.md) | 课程设计执行安排 |
+| 阶段 | 文档 | 内容 |
+|------|------|------|
+| 01 思想准备 | [课程设计思想脉络](docs/01-思想准备/课程设计思想脉络.md) | 从「系统是什么」到韧性工程 |
+| | [执行安排](docs/01-思想准备/执行安排.md) | 5天踏勘+设计+仿真时间表 |
+| 02 计算器 | [设计决策](docs/02-计算器/设计决策.md) | grill-me 13条 |
+| | [开发思想](docs/02-计算器/开发思想.md) | 一级/二阶数据、脚手架与房子 |
+| | [架构与实现](docs/02-计算器/架构与实现.md) | 公式推导、数据流、信号流 |
+| 03 模块化重构 | [模块开发指南](docs/03-模块化重构/模块开发指南.md) | 如何新增独立模块 |
+| 04 扰动分析 | [设计决策](docs/04-扰动分析/设计决策.md) | grill-me 13条 |
+| | [开发思想](docs/04-扰动分析/开发思想.md) | 韧性指标的工程意义 |
+| 05 测试与文档 | [使用说明书](docs/05-测试与文档/使用说明书.md) | 每个按钮对应什么操作 |
+| | [开发全记录](docs/05-测试与文档/开发全记录.md) | 完整时间线与提交说明 |
+| | [测试文档](docs/05-测试与文档/测试文档.md) | 15个测试详解 |
 
 ## Tech Stack
 
