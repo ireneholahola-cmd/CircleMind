@@ -106,7 +106,7 @@ def main():
     print("\n[1/2] Starting SUMO...")
     traci.start([SUMO_BIN, "-c", SUMO_CFG, "--quit-on-end"])
     print("\n[2/2] Running simulation and tracking arterial vehicle...")
-    vid, tracked = track_vehicle(traci, duration=600)
+    vid, tracked = track_vehicle(traci, duration=3600)
 
     traci.close()
     if vid:
