@@ -21,34 +21,36 @@ def main():
     for _ in range(3):
         traci.simulationStep()
 
-    # Find route from west to east
+    # Find routes
     print(f"Finding route: {WEST_EDGE} → {EAST_EDGE}")
-    try:
-        route = traci.simulation.findRoute(WEST_EDGE, EAST_EDGE)
-    except Exception as e:
-        print(f"Route find failed: {e}")
-        traci.close()
-        return
+    route_ew = traci.simulation.findRoute(WEST_EDGE, EAST_EDGE)
+    ew_edges = route_ew.edges
+    print(f"  EW: {len(ew_edges)} edges, {route_ew.length:.0f}m")
 
-    edges = route.edges
-    print(f"Route: {len(edges)} edges, {route.length:.0f}m")
+    print(f"Finding return: {EAST_EDGE} → {WEST_EDGE}")
+    route_we = traci.simulation.findRoute(EAST_EDGE, WEST_EDGE)
+    we_edges = route_we.edges
+    print(f"  WE: {len(we_edges)} edges, {route_we.length:.0f}m")
 
-    # Register route and add vehicle
-    traci.route.add("arterial_ew", edges)
+    # Round trip: go east, then back west (skip first WE edge to avoid duplicate)
+    round_trip = list(ew_edges) + list(we_edges[1:] if len(we_edges) > 1 else we_edges)
+    print(f"  Round trip: {len(round_trip)} edges total, ~{route_ew.length + route_we.length:.0f}m")
+
+    traci.route.add("arterial_roundtrip", round_trip)
     traci.vehicle.add(
         vehID="greenwave",
-        routeID="arterial_ew",
+        routeID="arterial_roundtrip",
         typeID="passenger",
         depart=15.0,
-        departSpeed=12.5,  # 45 km/h
+        departSpeed=12.5,
     )
-    traci.vehicle.setMaxSpeed("greenwave", 14.0)  # cap at 50 km/h
+    traci.vehicle.setMaxSpeed("greenwave", 14.0)
 
     # Track it
     traci.gui.trackVehicle("View #0", "greenwave")
     traci.gui.setZoom("View #0", 250)
 
-    print(f"\nTracking 'greenwave' — {len(edges)} edges, {route.length:.0f}m")
+    print(f"\nTracking 'greenwave' — round trip, {route_ew.length + route_we.length:.0f}m total")
     print(f"{'Time':>6} | {'Speed':>6} | {'Dist':>8} | {'Next TLS':>40} | {'State':>6}")
     print("-" * 95)
 
