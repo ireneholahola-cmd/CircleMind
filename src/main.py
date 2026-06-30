@@ -4,7 +4,7 @@ import sys
 
 from PyQt5.QtWidgets import QApplication
 
-from src.ui.main_window import MainWindow
+from src.modules.calculator.ui.window import MainWindow
 
 
 def main():

@@ -9,7 +9,7 @@ from PyQt5.QtWidgets import (
     QPushButton, QHeaderView, QMessageBox, QAbstractItemView,
 )
 
-from src.models.arterial import Arterial, Intersection, Phase
+from src.core.models import Arterial, Intersection, Phase
 
 
 class InputPanel(QWidget):

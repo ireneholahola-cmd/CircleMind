@@ -7,8 +7,8 @@ from PyQt5.QtWidgets import (
     QTableWidgetItem, QHeaderView,
 )
 
-from src.models.arterial import Arterial
-from src.ui.time_space_widget import TimeSpaceWidget
+from src.core.models import Arterial
+from src.modules.calculator.ui.time_space_widget import TimeSpaceWidget
 
 
 class ResultPanel(QWidget):

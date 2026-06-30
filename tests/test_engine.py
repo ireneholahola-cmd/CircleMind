@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from src.models.arterial import Arterial, Intersection, Phase
-from src.engine.green_wave import (
+from src.core.models import Arterial, Intersection, Phase
+from src.modules.calculator.engine import (
     cycle_length,
     coordination_phase_start,
     coordination_phase,

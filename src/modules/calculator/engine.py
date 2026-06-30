@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import List, Tuple
 
-from src.models.arterial import Arterial, Intersection
+from src.core.models import Arterial, Intersection
 
 
 def cycle_length(intersection: Intersection) -> float:

@@ -6,7 +6,7 @@ import csv
 import json
 from pathlib import Path
 
-from src.models.arterial import Arterial
+from src.core.models import Arterial
 
 
 def save_arterial(arterial: Arterial, filepath: str | Path) -> None:

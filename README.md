@@ -33,10 +33,13 @@ pyinstaller --onefile --windowed --name "CircleMind" src/main.py
 ├── CircleMind.exe               # standalone executable
 ├── src/
 │   ├── main.py                  # entry point
-│   ├── models/arterial.py       # data models
-│   ├── engine/green_wave.py     # calculation engine
-│   ├── io/file_io.py            # JSON + CSV I/O
-│   └── ui/                      # PyQt interface
+│   ├── core/                    # shared across modules
+│   │   ├── models.py            # Arterial, Intersection, Phase
+│   │   └── io.py                # JSON + CSV I/O
+│   └── modules/
+│       └── calculator/          # green wave calculator module
+│           ├── engine.py        # calculation engine
+│           └── ui/              # PyQt interface
 ├── tests/                       # unit tests + fixtures
 ├── docs/                        # design documents
 └── requirements.txt

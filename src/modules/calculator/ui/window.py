@@ -1,4 +1,4 @@
-"""Main window — wires input panel, calculation engine, result panel, and file I/O."""
+"""Calculator main window — wires input panel, engine, result panel, and file I/O."""
 
 from __future__ import annotations
 
@@ -10,13 +10,13 @@ from PyQt5.QtWidgets import (
     QStatusBar,
 )
 
-from src.models.arterial import Arterial
-from src.engine.green_wave import through_band, time_space_data
-from src.io.file_io import (
+from src.core.models import Arterial
+from src.core.io import (
     save_arterial, load_arterial, export_offsets_csv, export_timespace_csv,
 )
-from src.ui.input_panel import InputPanel
-from src.ui.result_panel import ResultPanel
+from src.modules.calculator.engine import through_band, time_space_data
+from src.modules.calculator.ui.input_panel import InputPanel
+from src.modules.calculator.ui.result_panel import ResultPanel
 
 
 class MainWindow(QMainWindow):
