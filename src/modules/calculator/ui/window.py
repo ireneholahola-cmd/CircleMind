@@ -98,6 +98,12 @@ class MainWindow(QMainWindow):
         exit_action.triggered.connect(self.close)
         file_menu.addAction(exit_action)
 
+        # ---- Module menu ----
+        module_menu = menubar.addMenu("模块(&M)")
+        perturbation_action = QAction("扰动分析...", self)
+        perturbation_action.triggered.connect(self._on_open_perturbation)
+        module_menu.addAction(perturbation_action)
+
     def _connect_signals(self) -> None:
         self.input_panel.calculate_requested.connect(self._on_calculate)
 
@@ -231,3 +237,8 @@ class MainWindow(QMainWindow):
             self.status_bar.showMessage(f"时距图已保存: {path}")
         except Exception as e:
             QMessageBox.critical(self, "保存图片失败", str(e))
+
+    def _on_open_perturbation(self) -> None:
+        from src.modules.perturbation.ui.window import PerturbationWindow
+        self._perturbation_window = PerturbationWindow()
+        self._perturbation_window.show()
