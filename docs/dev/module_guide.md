@@ -127,7 +127,7 @@ def _on_open_comparison(self) -> None:
 
 ### Step 6：更新文档
 
-- `docs/development.md`：追加新模块的开发记录
+- `docs/dev/development.md`：追加新模块的开发记录
 - `docs/user_guide.md`：追加新模块的使用说明
 
 ## 数据模型的扩展约定
