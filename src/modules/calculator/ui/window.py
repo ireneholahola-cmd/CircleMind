@@ -103,6 +103,9 @@ class MainWindow(QMainWindow):
         perturbation_action = QAction("扰动分析...", self)
         perturbation_action.triggered.connect(self._on_open_perturbation)
         module_menu.addAction(perturbation_action)
+        safety_action = QAction("安全冗余分析...", self)
+        safety_action.triggered.connect(self._on_open_safety)
+        module_menu.addAction(safety_action)
 
     def _connect_signals(self) -> None:
         self.input_panel.calculate_requested.connect(self._on_calculate)
@@ -242,3 +245,8 @@ class MainWindow(QMainWindow):
         from src.modules.perturbation.ui.window import PerturbationWindow
         self._perturbation_window = PerturbationWindow()
         self._perturbation_window.show()
+
+    def _on_open_safety(self) -> None:
+        from src.modules.safety_redundancy.ui.window import SafetyRedundancyWindow
+        self._safety_window = SafetyRedundancyWindow()
+        self._safety_window.show()
