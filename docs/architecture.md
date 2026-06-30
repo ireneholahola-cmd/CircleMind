@@ -6,7 +6,7 @@
 
 边界的选择来自与设计者的一轮追问（见 `design.md`），每条决策都是明确、有理由的。
 
-## 二、数据模型（`src/models/arterial.py`）
+## 二、数据模型（`src/core/models.py`）
 
 三层嵌套结构：
 
@@ -27,7 +27,7 @@ Arterial
 - `coordination_phase_index` 指向干线直行方向对应的相位，决定了绿波计算以哪个绿灯窗口为基准
 - 所有模型类实现 `to_dict()` / `from_dict()`，直接对应 JSON 序列化
 
-## 三、计算引擎（`src/engine/green_wave.py`）
+## 三、计算引擎（`src/modules/calculator/engine.py`）
 
 ### 3.1 公共周期
 
@@ -81,7 +81,7 @@ $$ \text{band} = \bigcap_i \text{feasible}_i $$
 
 绘图由 `TimeSpaceWidget`（matplotlib 嵌入 PyQt）完成：纵轴为时间、横轴为距离，绿灯段用绿色粗线表示，轨迹线叠加其上。
 
-## 四、界面结构（`src/ui/`）
+## 四、界面结构（`src/modules/calculator/ui/`）
 
 ```
 ┌──────────────────────────────────────────┐
@@ -103,7 +103,52 @@ $$ \text{band} = \bigcap_i \text{feasible}_i $$
 
 信号流向：`InputPanel.calculate_requested(Arterial)` → `MainWindow._on_calculate()` → 调用计算引擎 → `ResultPanel.show_results(up, down, ts_data)`
 
-## 五、文件 IO（`src/io/file_io.py`）
+## 六、扰动分析模块（`src/modules/perturbation/`）
+
+### 6.1 速度-流量模型
+
+扰动分析需要把「流量激增」转换为「速度下降」。两种可选模型：
+
+**简化线性**：
+$$ v = v_{\text{base}} \times (1 - k \times (m - 1)) $$
+
+其中 $k$ 是衰减系数（默认 0.3），$m$ 是流量倍数。
+
+**Greenshields**：
+$$ v = \frac{v_f}{2}(1 + \sqrt{1 - q/q_{\max}}) $$
+
+其中 $q_{\text{base}}$ 由 $v_{\text{base}}$ 反推：
+$$ q_{\text{base}} = q_{\max} \times [1 - (2 v_{\text{base}}/v_f - 1)^2] $$
+
+$q = m \times q_{\text{base}}$，当 $q \geq q_{\max}$ 时返回 None（过饱和，模型失效）。
+
+### 6.2 扰动计算流程
+
+```python
+for each perturbation_value:
+    modified = Arterial(name=a.name, design_speed=new_value, intersections=a.intersections)
+    up = through_band(modified, "up")
+    down = through_band(modified, "down")
+    record(perturbation_value, up.bandwidth, down.bandwidth)
+```
+
+不修改原 Arterial 对象——每次创建新副本，只改 `design_speed`，`intersections` 共享引用（不修改，安全）。
+
+### 6.3 韧性评分公式
+
+**半衰阈值**：
+$$ T_{0.5} = \min\{ p_i \mid \text{BW}(p_i) < 0.5 \times \text{BW}(p_0) \} $$
+
+即带宽首次跌破基准值 50% 时的扰动强度 $p$。越高越韧。
+
+**衰减面积**（归一化梯形积分）：
+$$ A = \frac{1}{\text{BW}_0 \times (p_n - p_0)} \sum_{i=0}^{n-1} \frac{\text{BW}_i + \text{BW}_{i+1}}{2} \times (p_{i+1} - p_i) $$
+
+$A \in [0, 1]$，越大越韧。
+
+---
+
+## 七、文件 IO（`src/core/io.py`）（`src/core/io.py`）
 
 JSON 格式，UTF-8 编码。结构直接对应 `Arterial.to_dict()` 的输出。优点：
 - 人可读写，文本编辑器可直接修改

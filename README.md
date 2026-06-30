@@ -37,13 +37,30 @@ pyinstaller --onefile --windowed --name "CircleMind" src/main.py
 │   │   ├── models.py            # Arterial, Intersection, Phase
 │   │   └── io.py                # JSON + CSV I/O
 │   └── modules/
-│       └── calculator/          # green wave calculator module
-│           ├── engine.py        # calculation engine
-│           └── ui/              # PyQt interface
+│       ├── calculator/          # green wave calculator
+│       │   ├── engine.py
+│       │   └── ui/
+│       └── perturbation/        # perturbation analysis
+│           ├── engine.py
+│           └── ui/
 ├── tests/                       # unit tests + fixtures
-├── docs/                        # design documents
+├── docs/                        # documentation (9 files)
 └── requirements.txt
 ```
+
+## Documentation
+
+| Document | Content |
+|----------|---------|
+| [User Guide](docs/user_guide.md) | 软件操作说明书 — 每一步怎么点、每个数字什么意思 |
+| [Architecture](docs/architecture.md) | 架构与实现 — 公式推导、数据流、信号流 |
+| [Development](docs/development.md) | 开发全记录 — 时间线、每次提交做了什么事、为什么按这个顺序 |
+| [Testing](docs/testing.md) | 测试文档 — 15 个测试各自验证什么、怎么手工验算、怎么加新测试 |
+| [Module Guide](docs/module_guide.md) | 模块开发指南 — 怎么新增一个独立模块（6 步走） |
+| [Design Decisions](docs/design.md) | 计算器 grill-me 13 条设计决策 |
+| [Perturbation Design](docs/perturbation_design.md) | 扰动分析 grill-me 13 条设计决策 |
+| [Philosophy](docs/philosophy.md) | 开发背后的根本想法 — 一级/二阶数据、客观计算器、脚手架与房子 |
+| [Perturbation Thoughts](docs/perturbation_thoughts.md) | 扰动模块的思想脉络 — 韧性指标的工程意义 |
 
 ## Tech Stack
 
