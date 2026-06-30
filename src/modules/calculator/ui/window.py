@@ -100,6 +100,10 @@ class MainWindow(QMainWindow):
 
         # ---- Module menu ----
         module_menu = menubar.addMenu("模块(&M)")
+        data_wizard_action = QAction("数据填表向导...", self)
+        data_wizard_action.triggered.connect(self._on_open_data_wizard)
+        module_menu.addAction(data_wizard_action)
+        module_menu.addSeparator()
         perturbation_action = QAction("扰动分析...", self)
         perturbation_action.triggered.connect(self._on_open_perturbation)
         module_menu.addAction(perturbation_action)
@@ -240,6 +244,11 @@ class MainWindow(QMainWindow):
             self.status_bar.showMessage(f"时距图已保存: {path}")
         except Exception as e:
             QMessageBox.critical(self, "保存图片失败", str(e))
+
+    def _on_open_data_wizard(self) -> None:
+        from src.modules.data_wizard.ui.window import DataWizardWindow
+        self._data_wizard_window = DataWizardWindow()
+        self._data_wizard_window.show()
 
     def _on_open_perturbation(self) -> None:
         from src.modules.perturbation.ui.window import PerturbationWindow
