@@ -8,7 +8,4 @@
         <begin value="0"/>
         <end value="3600"/>
     </time>
-    <gui_only>
-        <start value="1"/>
-    </gui_only>
 </configuration>

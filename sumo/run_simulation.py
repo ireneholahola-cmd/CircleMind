@@ -13,7 +13,7 @@ SUMO_CFG = os.path.join(os.path.dirname(__file__), "cslg.sumocfg")
 def check_traci():
     """Verify traci is available and start SUMO."""
     import traci
-    traci.start([SUMO_BIN, "-c", SUMO_CFG, "--start"])
+    traci.start([SUMO_BIN, "-c", SUMO_CFG, "--quit-on-end"])
     return traci
 
 
@@ -37,48 +37,43 @@ def inspect_network(traci):
     print("=" * 62)
 
 
-def configure_tls(traci, tls_id, green_ew, green_ns, yellow=3):
-    """Configure a simple 2-phase fixed-time signal.
-
-    Phase 0: EW green, Phase 1: NS green.
-    Each phase auto-sizes to the actual number of controlled lanes.
-    """
+def configure_tls(traci, tls_id, green_ew=45, green_ns=35, yellow=4):
+    """Modify durations of existing TLS program, keeping state strings intact."""
     try:
         program = traci.trafficlight.getCompleteRedYellowGreenDefinition(tls_id)
-    except Exception:
-        print(f"  TLS {tls_id}: cannot read program, skipping")
+        if not program or not program[0].phases:
+            return False
+
+        p0 = program[0]
+        phases = list(p0.phases)
+
+        # Update phase durations: assume phase 0 = EW green, phase 2 = NS green
+        # Keep state strings unchanged for compatibility
+        new_phases = []
+        for i, ph in enumerate(phases):
+            if i == 0:
+                dur = green_ew
+            elif i == 2:
+                dur = green_ns
+            elif 'y' in ph.state.lower():
+                dur = yellow
+            else:
+                dur = ph.duration  # keep original
+            new_phases.append(traci.trafficlight.Phase(
+                duration=dur, state=ph.state, minDur=dur, maxDur=dur))
+
+        logic = traci.trafficlight.Logic(
+            programID="manual",
+            type=0,
+            currentPhaseIndex=0,
+            phases=new_phases,
+            subParameter={},
+        )
+        traci.trafficlight.setCompleteRedYellowGreenDefinition(tls_id, logic)
+        return True
+    except Exception as e:
+        print(f"    TLS {tls_id} config error: {e}")
         return False
-
-    if not program:
-        print(f"  TLS {tls_id}: no existing program, skipping")
-        return False
-
-    # Use existing program's state string length as reference
-    p0 = program[0]
-    if not p0.phases:
-        return False
-    ref_state = p0.phases[0].state
-    n_signals = len(ref_state)
-    half = max(n_signals // 2, 1)
-
-    ew_phase = "G" * half + "r" * (n_signals - half)
-    ns_phase = "r" * half + "G" * (n_signals - half)
-    yellow_phase = "y" * n_signals
-
-    logic = traci.trafficlight.Logic(
-        programID="manual",
-        type=0,  # fixed phase
-        currentPhaseIndex=0,
-        phases=[
-            traci.trafficlight.Phase(duration=green_ew, state=ew_phase),
-            traci.trafficlight.Phase(duration=yellow, state=yellow_phase),
-            traci.trafficlight.Phase(duration=green_ns, state=ns_phase),
-            traci.trafficlight.Phase(duration=yellow, state=yellow_phase),
-        ],
-        subParameter={},
-    )
-    traci.trafficlight.setCompleteRedYellowGreenDefinition(tls_id, logic)
-    return True
 
 
 def run_simulation(traci, duration=600):
@@ -137,8 +132,9 @@ def main():
         print("  No TLS found, skipping signal config.")
 
     # 4. Run
-    print(f"\n[4/4] Running simulation ({600}s)...")
-    data = run_simulation(t, duration=600)
+    duration = 120  # shorter for visual inspection
+    print(f"\n[4/4] Running simulation ({duration}s simulated, ~{duration*10} real-time steps)...")
+    data = run_simulation(t, duration=duration)
 
     t.close()
     print("\nSimulation complete.")
