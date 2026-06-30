@@ -128,9 +128,11 @@ def main():
     print("\n[3/4] Configuring traffic signals...")
     tls_ids = t.trafficlight.getIDList()
     if tls_ids:
-        # Main intersection: 50s EW, 30s NS
-        ok = configure_tls(t, tls_ids[0], green_ew=50, green_ns=30)
-        print(f"  {tls_ids[0]}: {'Configured' if ok else 'Failed'}")
+        ok_count = 0
+        for tid in tls_ids:
+            if configure_tls(t, tid, green_ew=45, green_ns=35):
+                ok_count += 1
+        print(f"  Configured {ok_count}/{len(tls_ids)} TLS")
     else:
         print("  No TLS found, skipping signal config.")
 
