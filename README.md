@@ -50,21 +50,17 @@ pyinstaller --onefile --windowed --name "CircleMind" src/main.py
 
 ## Documentation
 
-按开发时间排序：
-
-| 阶段 | 文档 | 内容 |
-|------|------|------|
-| 01 思想准备 | [课程设计思想脉络](docs/01-思想准备/课程设计思想脉络.md) | 从「系统是什么」到韧性工程 |
-| | [执行安排](docs/01-思想准备/执行安排.md) | 5天踏勘+设计+仿真时间表 |
-| 02 计算器 | [设计决策](docs/02-计算器/设计决策.md) | grill-me 13条 |
-| | [开发思想](docs/02-计算器/开发思想.md) | 一级/二阶数据、脚手架与房子 |
-| | [架构与实现](docs/02-计算器/架构与实现.md) | 公式推导、数据流、信号流 |
-| 03 模块化重构 | [模块开发指南](docs/03-模块化重构/模块开发指南.md) | 如何新增独立模块 |
-| 04 扰动分析 | [设计决策](docs/04-扰动分析/设计决策.md) | grill-me 13条 |
-| | [开发思想](docs/04-扰动分析/开发思想.md) | 韧性指标的工程意义 |
-| 05 测试与文档 | [使用说明书](docs/05-测试与文档/使用说明书.md) | 每个按钮对应什么操作 |
-| | [开发全记录](docs/05-测试与文档/开发全记录.md) | 完整时间线与提交说明 |
-| | [测试文档](docs/05-测试与文档/测试文档.md) | 15个测试详解 |
+| Document | Content |
+|----------|---------|
+| [User Guide](docs/user_guide.md) | 软件操作说明书 — 每一步怎么点、每个数字什么意思 |
+| [Architecture](docs/architecture.md) | 架构与实现 — 公式推导、数据流、信号流 |
+| [Development](docs/development.md) | 开发全记录 — 时间线、每次提交做了什么事、为什么按这个顺序 |
+| [Testing](docs/testing.md) | 测试文档 — 15 个测试各自验证什么、怎么手工验算、怎么加新测试 |
+| [Module Guide](docs/module_guide.md) | 模块开发指南 — 怎么新增一个独立模块（6 步走） |
+| [Design Decisions](docs/design.md) | 计算器 grill-me 13 条设计决策 |
+| [Perturbation Design](docs/perturbation_design.md) | 扰动分析 grill-me 13 条设计决策 |
+| [Philosophy](docs/philosophy.md) | 开发背后的根本想法 — 一级/二阶数据、客观计算器、脚手架与房子 |
+| [Perturbation Thoughts](docs/perturbation_thoughts.md) | 扰动模块的思想脉络 — 韧性指标的工程意义 |
 
 ## Tech Stack
 
