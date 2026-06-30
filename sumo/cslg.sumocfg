@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
     <input>
-        <net-file value="cslg.net.xml"/>
-        <route-files value="cslg.rou.xml"/>
+        <net-file value="cslg_cropped.net.xml"/>
+        <route-files value="cslg_cropped.rou.xml"/>
     </input>
     <time>
         <begin value="0"/>

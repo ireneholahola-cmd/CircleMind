@@ -40,35 +40,40 @@ def inspect_network(traci):
 def configure_tls(traci, tls_id, green_ew, green_ns, yellow=3):
     """Configure a simple 2-phase fixed-time signal.
 
-    Phase 0: EW green (GGGgrrrr)
-    Phase 1: NS green (rrrrGGGg)
+    Phase 0: EW green, Phase 1: NS green.
+    Each phase auto-sizes to the actual number of controlled lanes.
     """
-    program = traci.trafficlight.getCompleteRedYellowGreenDefinition(tls_id)
+    try:
+        program = traci.trafficlight.getCompleteRedYellowGreenDefinition(tls_id)
+    except Exception:
+        print(f"  TLS {tls_id}: cannot read program, skipping")
+        return False
+
     if not program:
         print(f"  TLS {tls_id}: no existing program, skipping")
         return False
 
+    # Use existing program's state string length as reference
     p0 = program[0]
-    lanes = traci.trafficlight.getControlledLanes(tls_id)
-    n_lanes = len(lanes)
+    if not p0.phases:
+        return False
+    ref_state = p0.phases[0].state
+    n_signals = len(ref_state)
+    half = max(n_signals // 2, 1)
 
-    # Create EW phase: first half green, second half red
-    ew_green = "G" * (n_lanes // 2) + "g" * (n_lanes // 2)
-    ew_red = "r" * n_lanes
-
-    # Create NS phase: first half red, second half green
-    ns_split = n_lanes // 2
-    ns_green = "r" * ns_split + "G" * ns_split
+    ew_phase = "G" * half + "r" * (n_signals - half)
+    ns_phase = "r" * half + "G" * (n_signals - half)
+    yellow_phase = "y" * n_signals
 
     logic = traci.trafficlight.Logic(
         programID="manual",
         type=0,  # fixed phase
         currentPhaseIndex=0,
         phases=[
-            traci.trafficlight.Phase(duration=green_ew,  state=ew_green),
-            traci.trafficlight.Phase(duration=yellow,     state="y" * n_lanes),
-            traci.trafficlight.Phase(duration=green_ns,   state=ns_green),
-            traci.trafficlight.Phase(duration=yellow,     state="y" * n_lanes),
+            traci.trafficlight.Phase(duration=green_ew, state=ew_phase),
+            traci.trafficlight.Phase(duration=yellow, state=yellow_phase),
+            traci.trafficlight.Phase(duration=green_ns, state=ns_phase),
+            traci.trafficlight.Phase(duration=yellow, state=yellow_phase),
         ],
         subParameter={},
     )
