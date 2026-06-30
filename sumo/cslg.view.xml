@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<viewsettings>
+    <scheme name="real world"/>
+    <background backgroundColor="#1B5E20"/>
+    <background showGrid="0"/>
+    <vehicles vehicleQuality="3"/>
+</viewsettings>

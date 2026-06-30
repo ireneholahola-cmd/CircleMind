@@ -9,84 +9,92 @@ SUMO_BIN = "P:/sumo/bin/sumo-gui.exe"
 SUMO_CFG = "P:/claude/claudecode/CircleMind/sumo/cslg.sumocfg"
 
 
-def find_arterial_vehicle(traci, min_travel=200):
-    """Find a vehicle that's traveling a long distance (likely on arterial)."""
+def find_arterial_vehicle(traci):
+    """Find a vehicle that is approaching a TLS junction (on the arterial)."""
     veh_ids = traci.vehicle.getIDList()
     if not veh_ids:
         return None
 
+    # Prefer vehicles approaching TLS
+    for vid in veh_ids:
+        try:
+            upcoming = traci.vehicle.getNextTLS(vid)
+            if upcoming:
+                for tls in upcoming:
+                    dist = tls[2]
+                    if dist < 200 and dist > 10:  # approaching but not too close
+                        return vid
+        except Exception:
+            pass
+
+    # Fallback: pick vehicle that has traveled furthest
     best = None
     best_dist = 0
     for vid in veh_ids:
         try:
             dist = traci.vehicle.getDistance(vid)
-            if dist > best_dist:
+            if dist > best_dist and dist > 300:
                 best_dist = dist
                 best = vid
         except Exception:
             pass
-
-    if best_dist < min_travel:
-        return None
     return best
 
 
-def track_vehicle(traci, vehicle_id, duration=180):
-    """Follow a vehicle and log signal states at each junction it passes."""
-    traci.gui.setTrackVehicle(vehicle_id)
-    traci.gui.setZoom("View #0", 200)  # zoom level
+def track_vehicle(traci, duration=300):
+    """Run simulation until a good arterial vehicle appears, then follow it."""
+    traci.gui.setZoom("View #0", 300)
 
-    print(f"\nFollowing vehicle: {vehicle_id}")
+    print(f"\nRunning simulation, waiting for arterial vehicle...")
     print(f"{'Time':>6} | {'Speed':>6} | {'Junction':>45} | {'Signal':>8}")
     print("-" * 85)
 
     step = 0
+    tracked_vid = None
     last_junction = None
 
-    while step < duration and vehicle_id in traci.vehicle.getIDList():
+    while step < duration:
         traci.simulationStep()
         step += 1
 
-        speed = traci.vehicle.getSpeed(vehicle_id)
-        road = traci.vehicle.getRoadID(vehicle_id)
+        # If not tracking yet, look for a candidate
+        if tracked_vid is None:
+            vid = find_arterial_vehicle(traci)
+            if vid:
+                tracked_vid = vid
+                traci.gui.trackVehicle("View #0", tracked_vid)
+                print(f"  Tracking vehicle {tracked_vid}")
+            elif step % 60 == 0:
+                n = len(traci.vehicle.getIDList())
+                print(f"  t={step}s: {n} vehicles, still waiting...")
+            continue
 
-        # Check if approaching a TLS junction
-        upcoming_tls = traci.vehicle.getNextTLS(vehicle_id)
-        junction_info = ""
-        signal_info = ""
+        # Check if vehicle still exists
+        if tracked_vid not in traci.vehicle.getIDList():
+            print(f"  Vehicle {tracked_vid} left the network at t={step}s")
+            break
 
-        if upcoming_tls:
-            for tls in upcoming_tls:
-                tls_id = tls[0]
-                tls_dist = tls[2]
-                tls_state = tls[3]
-                if tls_dist < 100:  # within 100m of junction
-                    junction_info = tls_id[:45]
-                    signal_info = tls_state
-                    if junction_info != last_junction:
-                        last_junction = junction_info
-                        print(f"  {step:4.0f}s | {speed:5.1f} | {junction_info:<45} | {signal_info:>8}")
+        speed = traci.vehicle.getSpeed(tracked_vid)
+
+        # Check upcoming TLS
+        try:
+            upcoming = traci.vehicle.getNextTLS(tracked_vid)
+            if upcoming:
+                for tls in upcoming:
+                    tls_id = tls[0]
+                    tls_dist = tls[2]
+                    tls_state = tls[3]
+                    if tls_dist < 80:
+                        if tls_id != last_junction:
+                            last_junction = tls_id
+                            signal_color = {"G": "GREEN", "g": "green", "r": "RED",
+                                            "y": "YELLOW", "Y": "YELLOW"}.get(tls_state[0] if tls_state else "", tls_state)
+                            print(f"  {step:4.0f}s | {speed:5.1f} | {tls_id[:48]:<48} | {signal_color:>8}")
+        except Exception:
+            pass
 
     print("-" * 85)
-    return step
-
-
-def wait_for_vehicle(traci, timeout=600):
-    """Run simulation until a suitable arterial vehicle appears."""
-    step = 0
-    while step < timeout:
-        traci.simulationStep()
-        step += 1
-
-        vid = find_arterial_vehicle(traci)
-        if vid:
-            return vid, step
-
-        if step % 30 == 0:
-            n_veh = len(traci.vehicle.getIDList())
-            print(f"  Waiting for arterial vehicle... ({n_veh} vehicles, t={step}s)")
-
-    return None, step
+    return tracked_vid, step
 
 
 def main():
@@ -95,31 +103,16 @@ def main():
     print("=" * 64)
 
     # 1. Start SUMO
-    print("\n[1/3] Starting SUMO...")
+    print("\n[1/2] Starting SUMO...")
     traci.start([SUMO_BIN, "-c", SUMO_CFG, "--quit-on-end"])
+    print("\n[2/2] Running simulation and tracking arterial vehicle...")
+    vid, tracked = track_vehicle(traci, duration=600)
 
-    # Let it initialize
-    for _ in range(5):
-        traci.simulationStep()
-
-    # 2. Run until a good vehicle appears
-    print("\n[2/3] Generating traffic and finding arterial vehicle...")
-    vid, t = wait_for_vehicle(traci, timeout=300)
-
-    if not vid:
-        print("  No suitable vehicle found. Try increasing traffic density.")
-        traci.close()
-        return
-
-    print(f"  Found vehicle {vid} at t={t}s (distance traveled: {traci.vehicle.getDistance(vid):.0f}m)")
-
-    # 3. Track the vehicle
-    print("\n[3/3] Tracking vehicle — watch the GUI!")
-    tracked = track_vehicle(traci, vid, duration=200)
-
-    arrived = vid not in traci.vehicle.getIDList()
     traci.close()
-    print(f"\nTracked for {tracked}s. Vehicle {'arrived at destination' if arrived else 'still en route'}.")
+    if vid:
+        print(f"\nTracked vehicle {vid} for {tracked}s.")
+    else:
+        print(f"\nNo suitable vehicle found in {tracked}s.")
 
 
 if __name__ == "__main__":
