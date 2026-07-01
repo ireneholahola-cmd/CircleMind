@@ -7,11 +7,12 @@ from PyQt5.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QGroupBox, QLabel,
     QPushButton, QDoubleSpinBox, QTextBrowser, QFileDialog,
     QMessageBox, QTableWidget, QTableWidgetItem, QHeaderView,
+    QComboBox,
 )
 
 from src.core.models import Arterial
 from src.core.io import load_arterial, save_arterial
-from src.modules.optimizer.engine import optimize
+from src.modules.optimizer.engine import optimize, method_options
 
 
 class OptimizerWindow(QDialog):
@@ -38,7 +39,14 @@ class OptimizerWindow(QDialog):
         self.load_btn.clicked.connect(self._on_browse)
         top.addWidget(self.load_btn)
 
-        top.addWidget(QLabel("设计车速 (km/h):"))
+        top.addWidget(QLabel("方案:"))
+        self.method_combo = QComboBox()
+        for key, label in method_options():
+            self.method_combo.addItem(label, key)
+        self.method_combo.currentIndexChanged.connect(self._on_method_changed)
+        top.addWidget(self.method_combo)
+
+        top.addWidget(QLabel("设计车速:"))
         self.speed_spin = QDoubleSpinBox()
         self.speed_spin.setRange(10, 80)
         self.speed_spin.setValue(40)
@@ -54,6 +62,13 @@ class OptimizerWindow(QDialog):
 
         top.addStretch()
         layout.addLayout(top)
+
+        # ---- Method description ----
+        self.method_desc = QLabel()
+        self.method_desc.setWordWrap(True)
+        self.method_desc.setStyleSheet("color: #666; padding: 4px;")
+        self._on_method_changed()
+        layout.addWidget(self.method_desc)
 
         # ---- Summary text ----
         summary_group = QGroupBox("优化结果")
@@ -113,6 +128,22 @@ class OptimizerWindow(QDialog):
             f"点击「执行优化」开始。"
         )
         self.optimize_btn.setEnabled(True)
+        self._on_optimize()  # auto-run
+
+    _METHOD_DESCRIPTIONS = {
+        "offset_only": "A. 相位差对齐 — 保持现状绿灯时长不变，仅重排各路口绝对零点以形成绿波。改动最小，适合快速评估。\n"
+                        "代价：周期不统一，短周期路口有空等待时段。",
+        "scale": "B. 等比缩放 — 周期统一为公共周期，绿灯按现状比例缩放，再排零点。\n"
+                 "依据：绿灯比例来自现场实测，答辩可溯源。当前默认方案。",
+        "heuristic": "C. 经验配时 — 周期统一，干线直行优先（不小于间距/车速+5s），左转最低15s，支路分配剩余时间。\n"
+                     "假设性较强，适合探索优化上限，但需在报告中标注假设条件。",
+    }
+
+    def _on_method_changed(self) -> None:
+        key = self.method_combo.currentData()
+        self.method_desc.setText(self._METHOD_DESCRIPTIONS.get(key, ""))
+        if self._result is not None:
+            self._on_optimize()
 
     def _on_speed_changed(self) -> None:
         if self._result is not None:
@@ -121,8 +152,9 @@ class OptimizerWindow(QDialog):
     def _on_optimize(self) -> None:
         if not self._arterial:
             return
+        method = self.method_combo.currentData()
         try:
-            self._result = optimize(self._arterial, self.speed_spin.value())
+            self._result = optimize(self._arterial, self.speed_spin.value(), method=method)
             self._update_display()
         except Exception as e:
             QMessageBox.critical(self, "优化失败", str(e))
@@ -135,7 +167,7 @@ class OptimizerWindow(QDialog):
         after_down = r["after_down"]
 
         lines = []
-        lines.append(f"公共周期: {r['common_cycle']:.0f}s  |  设计车速: {r['design_speed']:.0f} km/h")
+        lines.append(f"方案: {r['method_label']}  |  公共周期: {r['common_cycle']:.0f}s  |  设计车速: {r['design_speed']:.0f} km/h")
         lines.append("")
         lines.append("--- 上行（西→东）---")
         lines.append(f"  现状带宽: {before_up['bandwidth_seconds']:.1f}s ({before_up['bandwidth_percent']:.1f}%)")
