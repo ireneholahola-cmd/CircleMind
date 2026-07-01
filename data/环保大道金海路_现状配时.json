@@ -5,7 +5,7 @@
   "intersections": [
     {
       "name": "汇金城路口",
-      "distance": 0.0,
+      "distance": 0,
       "absolute_zero": 21.0,
       "coordination_phase_index": 0,
       "phases": [
@@ -34,7 +34,7 @@
     },
     {
       "name": "花仙路口",
-      "distance": 360.0,
+      "distance": 300.88,
       "absolute_zero": 30.0,
       "coordination_phase_index": 0,
       "phases": [
@@ -70,7 +70,7 @@
     },
     {
       "name": "金海路口",
-      "distance": 860.0,
+      "distance": 586.23,
       "absolute_zero": 91.0,
       "coordination_phase_index": 0,
       "phases": [
@@ -106,7 +106,7 @@
     },
     {
       "name": "兴业路口",
-      "distance": 1270.0,
+      "distance": 929.68,
       "absolute_zero": 71.5,
       "coordination_phase_index": 0,
       "phases": [
@@ -142,7 +142,7 @@
     },
     {
       "name": "创合工业园路口",
-      "distance": 1630.0,
+      "distance": 1197.60,
       "absolute_zero": 85.0,
       "coordination_phase_index": 0,
       "phases": [
