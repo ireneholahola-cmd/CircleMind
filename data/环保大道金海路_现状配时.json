@@ -1,0 +1,180 @@
+{
+  "name": "环保大道-金海路干线",
+  "direction_desc": "西→东 为上行",
+  "design_speed": 45.0,
+  "intersections": [
+    {
+      "name": "汇金城路口",
+      "distance": 0.0,
+      "absolute_zero": 21.0,
+      "coordination_phase_index": 0,
+      "phases": [
+        {
+          "name": "东西直行",
+          "flows": ["东西直行"],
+          "green_time": 64.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        },
+        {
+          "name": "东西左转",
+          "flows": ["东西左转"],
+          "green_time": 24.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        },
+        {
+          "name": "南北通行",
+          "flows": ["南进口", "北进口"],
+          "green_time": 27.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        }
+      ]
+    },
+    {
+      "name": "花仙路口",
+      "distance": 360.0,
+      "absolute_zero": 30.0,
+      "coordination_phase_index": 0,
+      "phases": [
+        {
+          "name": "东西直行",
+          "flows": ["东西直行"],
+          "green_time": 36.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        },
+        {
+          "name": "东西左转",
+          "flows": ["东西左转"],
+          "green_time": 17.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        },
+        {
+          "name": "南进口",
+          "flows": ["南进口"],
+          "green_time": 21.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        },
+        {
+          "name": "北进口",
+          "flows": ["北进口"],
+          "green_time": 25.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        }
+      ]
+    },
+    {
+      "name": "金海路口",
+      "distance": 860.0,
+      "absolute_zero": 91.0,
+      "coordination_phase_index": 0,
+      "phases": [
+        {
+          "name": "东西直行",
+          "flows": ["东西直行"],
+          "green_time": 22.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        },
+        {
+          "name": "东西左转",
+          "flows": ["东西左转"],
+          "green_time": 19.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        },
+        {
+          "name": "北进口",
+          "flows": ["北进口"],
+          "green_time": 41.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        },
+        {
+          "name": "南进口",
+          "flows": ["南进口"],
+          "green_time": 21.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        }
+      ]
+    },
+    {
+      "name": "兴业路口",
+      "distance": 1270.0,
+      "absolute_zero": 71.5,
+      "coordination_phase_index": 0,
+      "phases": [
+        {
+          "name": "东西直行",
+          "flows": ["东西直行"],
+          "green_time": 39.5,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        },
+        {
+          "name": "东西左转",
+          "flows": ["东西左转"],
+          "green_time": 25.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        },
+        {
+          "name": "北进口",
+          "flows": ["北进口"],
+          "green_time": 18.5,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        },
+        {
+          "name": "南进口",
+          "flows": ["南进口"],
+          "green_time": 23.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        }
+      ]
+    },
+    {
+      "name": "创合工业园路口",
+      "distance": 1630.0,
+      "absolute_zero": 85.0,
+      "coordination_phase_index": 0,
+      "phases": [
+        {
+          "name": "西进口",
+          "flows": ["西进口"],
+          "green_time": 35.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        },
+        {
+          "name": "南进口",
+          "flows": ["南进口"],
+          "green_time": 29.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        },
+        {
+          "name": "北进口",
+          "flows": ["北进口"],
+          "green_time": 38.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        },
+        {
+          "name": "东进口",
+          "flows": ["东进口"],
+          "green_time": 22.0,
+          "yellow_time": 3.0,
+          "all_red_time": 0.0
+        }
+      ]
+    }
+  ]
+}
