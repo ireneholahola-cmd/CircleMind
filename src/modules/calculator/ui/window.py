@@ -110,6 +110,10 @@ class MainWindow(QMainWindow):
         safety_action = QAction("安全冗余分析...", self)
         safety_action.triggered.connect(self._on_open_safety)
         module_menu.addAction(safety_action)
+        module_menu.addSeparator()
+        optimizer_action = QAction("方案优化...", self)
+        optimizer_action.triggered.connect(self._on_open_optimizer)
+        module_menu.addAction(optimizer_action)
 
     def _connect_signals(self) -> None:
         self.input_panel.calculate_requested.connect(self._on_calculate)
@@ -259,3 +263,16 @@ class MainWindow(QMainWindow):
         from src.modules.safety_redundancy.ui.window import SafetyRedundancyWindow
         self._safety_window = SafetyRedundancyWindow()
         self._safety_window.show()
+
+    def _on_open_optimizer(self) -> None:
+        from src.modules.optimizer.ui.window import OptimizerWindow
+        # Pass currently loaded arterial if available
+        try:
+            current = self.input_panel.build_arterial()
+            if current.intersections:
+                self._optimizer_window = OptimizerWindow(arterial=current)
+            else:
+                self._optimizer_window = OptimizerWindow()
+        except Exception:
+            self._optimizer_window = OptimizerWindow()
+        self._optimizer_window.show()
