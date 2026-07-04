@@ -192,13 +192,13 @@ class OptimizerWindow(QDialog):
         lines.append(f"  优化带宽: {after_down['bandwidth_seconds']:.1f}s ({after_down['bandwidth_percent']:.1f}%)")
 
         if after_up["feasible_departures"]:
-            for i, (l, r) in enumerate(after_up["feasible_departures"], 1):
-                lines.append(f"\n上行出发窗口 {i}: [{l:.1f}, {r:.1f}]s (宽 {r-l:.1f}s)")
+            for i, (left, right) in enumerate(after_up["feasible_departures"], 1):
+                lines.append(f"\n上行出发窗口 {i}: [{left:.1f}, {right:.1f}]s (宽 {right-left:.1f}s)")
 
         self.summary.setPlainText("\n".join(lines))
 
         # Detail table
-        arterial = r.get("arterial")
+        arterial = result.get("arterial")
         if arterial is None:
             return
         self.table.setRowCount(len(arterial.intersections))
