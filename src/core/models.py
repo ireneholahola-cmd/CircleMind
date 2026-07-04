@@ -53,7 +53,7 @@ class Intersection:
             "name": self.name,
             "distance": self.distance,
             "absolute_zero": self.absolute_zero,
-            "coordination_phase_index": self.coordination_phase_index,
+            "coordination_phase_index": int(self.coordination_phase_index),
             "phases": [p.to_dict() for p in self.phases],
         }
 
@@ -63,7 +63,7 @@ class Intersection:
             name=d["name"],
             distance=d["distance"],
             absolute_zero=d["absolute_zero"],
-            coordination_phase_index=d.get("coordination_phase_index", 0),
+            coordination_phase_index=int(d.get("coordination_phase_index", 0)),
             phases=[Phase.from_dict(p) for p in d.get("phases", [])],
         )
 

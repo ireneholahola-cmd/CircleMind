@@ -112,7 +112,9 @@ class OptimizerWindow(QDialog):
             self._arterial = load_arterial(path)
             self._on_load_data()
         except Exception as e:
-            QMessageBox.critical(self, "加载失败", str(e))
+            import traceback
+            detail = f"{e}\n\n{traceback.format_exc()}"
+            QMessageBox.critical(self, "加载失败", detail)
 
     def _on_load_data(self) -> None:
         if not self._arterial:
@@ -161,7 +163,9 @@ class OptimizerWindow(QDialog):
             self._result = optimize(self._arterial, self.speed_spin.value(), method=method)
             self._update_display()
         except Exception as e:
-            QMessageBox.critical(self, "优化失败", str(e))
+            import traceback
+            detail = f"{e}\n\n{traceback.format_exc()}"
+            QMessageBox.critical(self, "优化失败", detail)
 
     def _update_display(self) -> None:
         r = self._result
