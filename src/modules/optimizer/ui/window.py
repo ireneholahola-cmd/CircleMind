@@ -198,7 +198,7 @@ class OptimizerWindow(QDialog):
         self.summary.setPlainText("\n".join(lines))
 
         # Detail table
-        arterial = result.get("arterial")
+        arterial = r.get("arterial")
         if arterial is None:
             return
         self.table.setRowCount(len(arterial.intersections))
