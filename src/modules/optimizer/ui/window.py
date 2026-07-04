@@ -169,6 +169,8 @@ class OptimizerWindow(QDialog):
 
     def _update_display(self) -> None:
         r = self._result
+        if not isinstance(r, dict):
+            return
         before_up = r["before_up"]
         after_up = r["after_up"]
         before_down = r["before_down"]
