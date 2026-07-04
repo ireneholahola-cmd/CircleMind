@@ -170,11 +170,13 @@ class OptimizerWindow(QDialog):
     def _update_display(self) -> None:
         r = self._result
         if not isinstance(r, dict):
+            QMessageBox.critical(self, "内部错误",
+                f"_result 类型错误: {type(r).__name__}\n预期 dict, 实际 {r!r}")
             return
-        before_up = r["before_up"]
-        after_up = r["after_up"]
-        before_down = r["before_down"]
-        after_down = r["after_down"]
+        before_up = r.get("before_up", {})
+        after_up = r.get("after_up", {})
+        before_down = r.get("before_down", {})
+        after_down = r.get("after_down", {})
 
         lines = []
         lines.append(f"方案: {r['method_label']}  |  公共周期: {r['common_cycle']:.0f}s  |  设计车速: {r['design_speed']:.0f} km/h")
@@ -196,7 +198,9 @@ class OptimizerWindow(QDialog):
         self.summary.setPlainText("\n".join(lines))
 
         # Detail table
-        arterial = r["arterial"]
+        arterial = r.get("arterial")
+        if arterial is None:
+            return
         self.table.setRowCount(len(arterial.intersections))
         self.table.setColumnCount(4)
         self.table.setHorizontalHeaderLabels(["路口", "东西直行(s)", "累计里程(m)", "绝对零点(s)"])
