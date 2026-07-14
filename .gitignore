@@ -1,8 +1,54 @@
+# ─── Python ────────────────────────────────────────────
 __pycache__/
 *.py[cod]
 *.egg-info/
-.pytest_cache/
+*.egg
 dist/
 build/
 *.spec
+.pytest_cache/
+venv/
+.venv/
+env/
+
+# ─── Build artifacts ───────────────────────────────────
 *.exe
+
+# ─── OS junk ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── IDE / Editor ──────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ─── Microsoft Office temp files ───────────────────────
+~$*.docx
+~$*.pptx
+~$*.xlsx
+
+# ─── Generated outputs ─────────────────────────────────
+output/*
+!output/.gitkeep
+
+# ─── Paper build artifacts (large binaries) ────────────
+paper/output/
+paper/报告.docx
+
+# ─── Presentation binaries ─────────────────────────────
+docs/*.docx
+docs/*.pptx
+
+# ─── SUMO generated cruft ──────────────────────────────
+sumo/tls_output.txt
+# sumo/*.rou.xml            # uncomment if route files are regenerated
+# sumo/trips.trips.xml      # uncomment if trips are regenerated
+
+# ─── Environment / secrets ─────────────────────────────
+.env
+.env.local
+*.local

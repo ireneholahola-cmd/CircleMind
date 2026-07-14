@@ -1,0 +1,72 @@
+<!-- ============================================================ -->
+<!-- Paste these tlLogic blocks BEFORE </net> in cslg_cropped.net.xml -->
+<!-- Then change each junction's type='priority' to type='traffic_light' -->
+<!-- ============================================================ -->
+
+    <!-- 汇金城路口  周期=124.0s = 64.0+3.0 + 24.0+3.0 + 27.0+3.0  协调相位=#0  零点=21.0s -->
+    <tlLogic id="cluster_12255743523_12255743524_12255743525_12255743526" type="static" programID="current" offset="21.0">
+        <phase duration="64.0" state="GGrGGr"/>
+        <phase duration="3.0" state="yyryyr"/>
+        <phase duration="24.0" state="GGrGGr"/>
+        <phase duration="3.0" state="yyryyr"/>
+        <phase duration="27.0" state="rrGrrG"/>
+        <phase duration="3.0" state="rryrry"/>
+    </tlLogic>
+
+    <!-- 花仙路口  周期=111.0s = 36.0+3.0 + 17.0+3.0 + 21.0+3.0 + 25.0+3.0  协调相位=#0  零点=30.0s -->
+    <tlLogic id="cluster_12255743547_12255743548_12255743555_12255743556" type="static" programID="current" offset="30.0">
+        <phase duration="36.0" state="GGrGGr"/>
+        <phase duration="3.0" state="yyryyr"/>
+        <phase duration="17.0" state="GGrGGr"/>
+        <phase duration="3.0" state="yyryyr"/>
+        <phase duration="21.0" state="rrGrrr"/>
+        <phase duration="3.0" state="rryrrr"/>
+        <phase duration="25.0" state="rrrrrG"/>
+        <phase duration="3.0" state="rrrrry"/>
+    </tlLogic>
+
+    <!-- 金海路口  周期=115.0s = 22.0+3.0 + 19.0+3.0 + 41.0+3.0 + 21.0+3.0  协调相位=#0  零点=91.0s -->
+    <tlLogic id="12255743503" type="static" programID="current" offset="91.0">
+        <phase duration="22.0" state="GGrrr"/>
+        <phase duration="3.0" state="yyrrr"/>
+        <phase duration="19.0" state="GGrrr"/>
+        <phase duration="3.0" state="yyrrr"/>
+        <phase duration="41.0" state="rrGGG"/>
+        <phase duration="3.0" state="rryyy"/>
+        <phase duration="21.0" state="rrrrr"/>
+        <phase duration="3.0" state="rrrrr"/>
+    </tlLogic>
+
+    <!-- 兴业路口  周期=118.0s = 39.5+3.0 + 25.0+3.0 + 18.5+3.0 + 23.0+3.0  协调相位=#0  零点=71.5s -->
+    <tlLogic id="cluster_12255743319_12255743320_12255743321_12255743324" type="static" programID="current" offset="71.5">
+        <phase duration="39.5" state="GGrGGr"/>
+        <phase duration="3.0" state="yyryyr"/>
+        <phase duration="25.0" state="GGrGGr"/>
+        <phase duration="3.0" state="yyryyr"/>
+        <phase duration="18.5" state="rrrrrG"/>
+        <phase duration="3.0" state="rrrrry"/>
+        <phase duration="23.0" state="rrGrrr"/>
+        <phase duration="3.0" state="rryrrr"/>
+    </tlLogic>
+
+    <!-- 创合工业园路口  周期=136.0s = 35.0+3.0 + 29.0+3.0 + 38.0+3.0 + 22.0+3.0  协调相位=#0  零点=85.0s -->
+    <tlLogic id="cluster_12255743381_12255743382_12255743383_12255743384" type="static" programID="current" offset="85.0">
+        <phase duration="35.0" state="GGrrrr"/>
+        <phase duration="3.0" state="yyrrrr"/>
+        <phase duration="29.0" state="rrGrrr"/>
+        <phase duration="3.0" state="rryrrr"/>
+        <phase duration="38.0" state="rrrrrG"/>
+        <phase duration="3.0" state="rrrrry"/>
+        <phase duration="22.0" state="rrrGGr"/>
+        <phase duration="3.0" state="rrryyr"/>
+    </tlLogic>
+
+<!-- ============================================================ -->
+<!-- JUNCTION TYPE CHANGES (priority → traffic_light): -->
+<!-- ============================================================ -->
+
+<!--   汇金城路口: cluster_12255743523_12255743524_12255743525_12255743526 -->
+<!--   花仙路口: cluster_12255743547_12255743548_12255743555_12255743556 -->
+<!--   金海路口: 12255743503 -->
+<!--   兴业路口: cluster_12255743319_12255743320_12255743321_12255743324 -->
+<!--   创合工业园路口: cluster_12255743381_12255743382_12255743383_12255743384 -->
